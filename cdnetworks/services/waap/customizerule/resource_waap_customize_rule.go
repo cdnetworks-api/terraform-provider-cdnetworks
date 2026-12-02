@@ -313,7 +313,7 @@ func ResourceWaapCustomizeRule() *schema.Resource {
 						"query_string_conditions": {
 							Type:        schema.TypeList,
 							Optional:    true,
-							Description: "Query String Conditions, match type can be repeated.",
+							Description: "Query String, match type can be repeated.",
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
 									"match_type": {

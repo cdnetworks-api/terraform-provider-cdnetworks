@@ -10,6 +10,7 @@ import (
 	"github.com/cdnetworks-api/cdnetworks-sdk-go/cdnetworks/securitypolicy"
 	"github.com/cdnetworks-api/cdnetworks-sdk-go/cdnetworks/ssl/certificate"
 	userManage "github.com/cdnetworks-api/cdnetworks-sdk-go/cdnetworks/usermanage"
+	waapAiCrawler "github.com/cdnetworks-api/cdnetworks-sdk-go/cdnetworks/waap/ai_crawler"
 	waapBot "github.com/cdnetworks-api/cdnetworks-sdk-go/cdnetworks/waap/bot"
 	waapBotSceneWhitelist "github.com/cdnetworks-api/cdnetworks-sdk-go/cdnetworks/waap/bot-scene-whitelist"
 	waapCustomizerule "github.com/cdnetworks-api/cdnetworks-sdk-go/cdnetworks/waap/customizerule"
@@ -44,6 +45,7 @@ type CdnetworksClient struct {
 	policyConn                    *policy.Client
 	userManageConn                *userManage.Client
 	waapWAFConn                   *waapWAF.Client
+	waapAiCrawlerConn             *waapAiCrawler.Client
 	waapBotConn                   *waapBot.Client
 	waapDDoSProtectionConn        *waapDDoSProtection.Client
 	waapPreDeployConn             *waapPreDeploy.Client
@@ -210,6 +212,16 @@ func (me *CdnetworksClient) UseWaapShareCustomizeBotClient() *waapShareCustomize
 	me.waapShareCustomizeBotConn, _ = waapShareCustomizeBot.NewClient(me.Credential, me.HttpProfile)
 
 	return me.waapShareCustomizeBotConn
+}
+
+func (me *CdnetworksClient) UseWaapAiCrawlerClient() *waapAiCrawler.Client {
+	if me.waapAiCrawlerConn != nil {
+		return me.waapAiCrawlerConn
+	}
+
+	me.waapAiCrawlerConn, _ = waapAiCrawler.NewClient(me.Credential, me.HttpProfile)
+
+	return me.waapAiCrawlerConn
 }
 
 func (me *CdnetworksClient) UseWaapBotClient() *waapBot.Client {

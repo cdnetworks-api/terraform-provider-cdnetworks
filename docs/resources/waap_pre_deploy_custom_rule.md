@@ -22,7 +22,7 @@ resource "cdnetworks_waap_pre_deploy_custom_rule" "demo" {
     scene       = "WEB"
     act         = "BLOCK"
 
-    conditions {
+    condition {
 
       method_conditions {
         match_type     = "EQUAL"
@@ -159,7 +159,7 @@ Optional:
 - `ua_conditions` (Block List) User Agent, match type cannot be repeated. (see [below for nested schema](#nestedblock--rule_list--condition--ua_conditions))
 - `uri_conditions` (Block List) URI, match type cannot be repeated.<br/>When the business scenario is API, this matching condition is not supported. (see [below for nested schema](#nestedblock--rule_list--condition--uri_conditions))
 - `uri_param_conditions` (Block List) URI Parameter, match type cannot be repeated.<br/>When the business scenario is API, this matching condition is not supported. (see [below for nested schema](#nestedblock--rule_list--condition--uri_param_conditions))
-- `query_string_conditions` (Block List) Query String Conditions, match type can be repeated. (see [below for nested schema](#nestedblock--rule_list--condition--query_string_conditions))
+- `query_string_conditions` (Block List) Query String, match type can be repeated. (see [below for nested schema](#nestedblock--rule_list--condition--query_string_conditions))
 - `response_header_conditions` (Block List) Response Header Conditions, match type can be repeated. (see [below for nested schema](#nestedblock--rule_list--condition--response_header_conditions))
 
 <a id="nestedblock--rule_list--condition--area_conditions"></a>

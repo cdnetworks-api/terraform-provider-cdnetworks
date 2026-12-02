@@ -12,7 +12,7 @@ provider "cdnetworks" {
 }
 
 resource "cdnetworks_waap_domain" "example" {
-  target_domains = ["waap.demo2.com", "waap.demo3.com"]
+  target_domains = ["waap.demo.com", "waap.demo2.com"]
 
   waf_defend_config {
     rule_update_mode = "AUTO"
@@ -52,14 +52,18 @@ resource "cdnetworks_waap_domain" "example" {
   }
 
   bot_manage_config {
-    config_switch   = "ON"
-    public_bots_act = "LOG"
-    ai_bots_act     = "LOG"
+    config_switch   = "OFF"
+    public_bots_act = "BLOCK"
     web_risk_config {
-      act = "LOG"
+      act = "BLOCK"
     }
-    absolute_bots_act = "LOG"
+    absolute_bots_act = "BLOCK"
     likely_bots_act   = "NO_USE"
+  }
+
+  ai_crawler_config {
+    config_switch = "OFF"
+    ai_bots_act   = "BLOCK"
   }
 
   rate_limit_config {

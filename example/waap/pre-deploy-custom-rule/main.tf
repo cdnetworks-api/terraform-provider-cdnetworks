@@ -21,7 +21,7 @@ resource "cdnetworks_waap_pre_deploy_custom_rule" "demo" {
     scene       = "WEB"
     act         = "BLOCK"
 
-    conditions {
+    condition {
 
       method_conditions {
         match_type     = "EQUAL"

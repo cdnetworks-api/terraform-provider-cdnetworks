@@ -12,6 +12,7 @@ import (
 	"github.com/cdnetworks-api/terraform-provider-cdnetworks/cdnetworks/services/monitor/rule"
 	"github.com/cdnetworks-api/terraform-provider-cdnetworks/cdnetworks/services/ssl/certificate"
 	"github.com/cdnetworks-api/terraform-provider-cdnetworks/cdnetworks/services/ssl/certificateapplication"
+	waapAiCrawler "github.com/cdnetworks-api/terraform-provider-cdnetworks/cdnetworks/services/waap/ai_crawler"
 	waapBot "github.com/cdnetworks-api/terraform-provider-cdnetworks/cdnetworks/services/waap/bot"
 	waapBotSceneWhitelist "github.com/cdnetworks-api/terraform-provider-cdnetworks/cdnetworks/services/waap/bot-scene-whitelist"
 	waapCustomizerule "github.com/cdnetworks-api/terraform-provider-cdnetworks/cdnetworks/services/waap/customizerule"
@@ -105,6 +106,7 @@ func Provider() *schema.Provider {
 			"cdnetworks_waap_pre_deploy_rate_limiting":    waapPredeploy.ResourceWaapPreDeployRateLimiting(),
 			"cdnetworks_waap_pre_deploy_rate_limiting_v2": waapPredeploy.ResourceWaapPreDeployRateLimitingV2(),
 			"cdnetworks_waap_threat_intelligence_config":  waapIntelligence.ResourceWaapThreatIntelligence(),
+			"cdnetworks_waap_ai_crawler":                  waapAiCrawler.ResourceWaapAiCrawler(),
 			"cdnetworks_waap_bot_config":                  waapBot.ResourceWaapBot(),
 			"cdnetworks_waap_pre_deploy_waf":              waapPredeploy.ResourceWaapPreDeployWAF(),
 			"cdnetworks_waap_pre_deploy_ddos_protection":  waapPredeploy.ResourceWaapPreDeployDDoSProtection(),
@@ -134,6 +136,8 @@ func Provider() *schema.Provider {
 			"cdnetworks_waap_waf_configs":                   waapWAF.DataSourceWaapWAF(),
 			"cdnetworks_waap_ddos_protection_configs":       waapDDoSProtection.DataSourceWaapDDoSProtection(),
 			"cdnetworks_waap_threat_intelligence_configs":   waapIntelligence.DataSourceWaapThreatIntelligence(),
+			"cdnetworks_waap_ai_crawlers":                   waapAiCrawler.DataSourceWaapAiCrawlers(),
+			"cdnetworks_waap_ai_crawler_status":             waapAiCrawler.DataSourceWaapAiCrawlerStatus(),
 			"cdnetworks_waap_bot_configs":                   waapBot.DataSourceWaapBot(),
 			"cdnetworks_monitor_realtime_rules_detail":      rule.DataSourceMonitorRealtimeRuleDetail(),
 			"cdnetworks_iam_controlgroup_detail":            cgmanage.DataSourceIamControlGroupDetail(),

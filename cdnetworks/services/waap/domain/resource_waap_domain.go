@@ -4,16 +4,15 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"log"
-	"time"
-
 	"github.com/alibabacloud-go/tea/tea"
-	waapDomain "github.com/cdnetworks-api/cdnetworks-sdk-go/cdnetworks/waap/domain"
-	cdnetworksCommon "github.com/cdnetworks-api/terraform-provider-cdnetworks/cdnetworks/common"
-	"github.com/cdnetworks-api/terraform-provider-cdnetworks/cdnetworks/services/waap"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/resource"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	cdnetworksCommon "github.com/cdnetworks-api/terraform-provider-cdnetworks/cdnetworks/common"
+	"github.com/cdnetworks-api/terraform-provider-cdnetworks/cdnetworks/services/waap"
+	waapDomain "github.com/cdnetworks-api/cdnetworks-sdk-go/cdnetworks/waap/domain"
+	"log"
+	"time"
 )
 
 func ResourceWaapDomain() *schema.Resource {
@@ -186,11 +185,6 @@ func ResourceWaapDomain() *schema.Resource {
 							Required:    true,
 							Description: "Public Bots action.<br/>NO_USE: not used<br/>BLOCK: Deny<br/>LOG: Log<br/>ACCEPT: Skip",
 						},
-						"ai_bots_act": {
-							Type:        schema.TypeString,
-							Required:    true,
-							Description: "AI Bots action.<br/>NO_USE: Not used<br/>BLOCK: Deny<br/>LOG: Log",
-						},
 						"config_switch": {
 							Type:        schema.TypeString,
 							Required:    true,
@@ -239,12 +233,32 @@ func ResourceWaapDomain() *schema.Resource {
 					},
 				},
 			},
+			"ai_crawler_config": {
+				Type:        schema.TypeList,
+				Optional:    true,
+				MaxItems:    1,
+				Description: "AI crawler control.",
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"config_switch": {
+							Type:        schema.TypeString,
+							Required:    true,
+							Description: "AI crawler control module switch.<br/>ON: Enabled<br/>OFF: Disabled",
+						},
+						"ai_bots_act": {
+							Type:        schema.TypeString,
+							Required:    true,
+							Description: "AI Bots action.<br/>NO_USE: Not Used.<br/>LOG: Log.<br/>BLOCK: Deny.<br/>ACCEPT: Release.",
+						},
+					},
+				},
+			},
 		},
 	}
 }
 
 func resourceWaapDomainCreate(context context.Context, data *schema.ResourceData, meta interface{}) diag.Diagnostics {
-	log.Printf("resource.cdnetworks_waap_domain.create")
+	log.Printf("resource.wangsu_waap_domain.create")
 
 	var diags diag.Diagnostics
 	request := &waapDomain.AccessDomainRequest{}
@@ -295,6 +309,10 @@ func resourceWaapDomainCreate(context context.Context, data *schema.ResourceData
 		request.RateLimitConfig = expandRateLimitConfig(rateLimitConfig.(interface{}))
 	}
 
+	if aiCrawlerConfig, ok := data.GetOk("ai_crawler_config"); ok {
+		request.AiCrawlerConfig = expandAiCrawlerConfig(aiCrawlerConfig.(interface{}))
+	}
+
 	var response *waapDomain.AccessDomainResponse
 	var err error
 	err = resource.RetryContext(context, time.Duration(5)*time.Minute, func() *resource.RetryError {
@@ -319,12 +337,12 @@ func resourceWaapDomainCreate(context context.Context, data *schema.ResourceData
 		idsStr[i] = *v
 	}
 	data.SetId(cdnetworksCommon.DataResourceIdsHash(idsStr))
-	log.Printf("resource.cdnetworks_waap_domain.create success")
+	log.Printf("resource.wangsu_waap_domain.create success")
 	return diags
 }
 
 func resourceWaapDomainRead(context context.Context, data *schema.ResourceData, meta interface{}) diag.Diagnostics {
-	log.Printf("resource.cdnetworks_waap_domain.read")
+	log.Printf("resource.wangsu_waap_domain.read")
 
 	var response *waapDomain.ListDomainInfoResponse
 	var err error
@@ -430,6 +448,16 @@ func resourceWaapDomainRead(context context.Context, data *schema.ResourceData, 
 			return diag.FromErr(fmt.Errorf("error setting rate_limit_config for resource: %s", err))
 		}
 	}
+
+	// Get and update ai_crawler_config
+	aiCrawlerConfig := data.Get("ai_crawler_config").([]interface{})
+	if len(aiCrawlerConfig) > 0 && aiCrawlerConfig[0] != nil {
+		aiCrawlerConfigMap := aiCrawlerConfig[0].(map[string]interface{})
+		aiCrawlerConfigMap["config_switch"] = item.AiCrawlerSwitch
+		if err := data.Set("ai_crawler_config", []interface{}{aiCrawlerConfigMap}); err != nil {
+			return diag.FromErr(fmt.Errorf("error setting ai_crawler_config for resource: %s", err))
+		}
+	}
 	var ids = request.DomainList
 	idsStr := make([]string, len(ids))
 	for i, v := range ids {
@@ -440,7 +468,7 @@ func resourceWaapDomainRead(context context.Context, data *schema.ResourceData, 
 }
 
 func resourceWaapDomainUpdate(context context.Context, data *schema.ResourceData, meta interface{}) diag.Diagnostics {
-	log.Printf("resource.cdnetworks_waap_domain.update")
+	log.Printf("resource.wangsu_waap_domain.update")
 
 	var diags diag.Diagnostics
 	if data.HasChange("target_domains") {
@@ -575,6 +603,10 @@ func resourceWaapDomainUpdate(context context.Context, data *schema.ResourceData
 		request.RateLimitSwitch = expandRateLimitConfig(rateLimitConfig.(interface{})).ConfigSwitch
 	}
 
+	if aiCrawlerConfig, ok := data.GetOk("ai_crawler_config"); ok {
+		request.AiCrawlerSwitch = expandAiCrawlerConfig(aiCrawlerConfig.(interface{})).ConfigSwitch
+	}
+
 	var response *waapDomain.ModifyPolicyStatusResponse
 	var err error
 	err = resource.RetryContext(context, time.Duration(2)*time.Minute, func() *resource.RetryError {
@@ -592,12 +624,12 @@ func resourceWaapDomainUpdate(context context.Context, data *schema.ResourceData
 	if response == nil {
 		return nil
 	}
-	log.Printf("resource.cdnetworks_waap_domain.update success")
+	log.Printf("resource.wangsu_waap_domain.update success")
 	return nil
 }
 
 func resourceWaapDomainDelete(context context.Context, data *schema.ResourceData, meta interface{}) diag.Diagnostics {
-	log.Printf("resource.cdnetworks_waap_domain.delete")
+	log.Printf("resource.wangsu_waap_domain.delete")
 
 	var response *waapDomain.RemoveProtectedHostnameResponse
 	var err error
@@ -786,9 +818,6 @@ func expandBotManageConfig(i interface{}) *waapDomain.BOTConfig {
 		}
 		config.WebRiskConfig = botWebConfigDefault
 	}
-	if v, ok := m["ai_bots_act"]; ok {
-		config.AiBotsAct = tea.String(v.(string))
-	}
 	if v, ok := m["likely_bots_act"]; ok && v.(string) != "" {
 		config.LikelyBotsAct = tea.String(v.(string))
 	}
@@ -805,6 +834,23 @@ func expandRateLimitConfig(i interface{}) *waapDomain.RateLimitConfig {
 	config := &waapDomain.RateLimitConfig{}
 	if v, ok := m["config_switch"]; ok {
 		config.ConfigSwitch = tea.String(v.(string))
+	}
+	return config
+}
+
+func expandAiCrawlerConfig(i interface{}) *waapDomain.AiCrawlerConfig {
+	list := i.([]interface{})
+	if len(list) == 0 || list[0] == nil {
+		return nil
+	}
+
+	m := list[0].(map[string]interface{})
+	config := &waapDomain.AiCrawlerConfig{}
+	if v, ok := m["config_switch"]; ok {
+		config.ConfigSwitch = tea.String(v.(string))
+	}
+	if v, ok := m["ai_bots_act"]; ok {
+		config.AiBotsAct = tea.String(v.(string))
 	}
 	return config
 }

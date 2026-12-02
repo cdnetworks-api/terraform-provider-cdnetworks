@@ -3,11 +3,11 @@ package domain
 import (
 	"context"
 	"fmt"
-	waapDomain "github.com/cdnetworks-api/cdnetworks-sdk-go/cdnetworks/waap/domain"
-	cdnetworksCommon "github.com/cdnetworks-api/terraform-provider-cdnetworks/cdnetworks/common"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/resource"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	cdnetworksCommon "github.com/cdnetworks-api/terraform-provider-cdnetworks/cdnetworks/common"
+	waapDomain "github.com/cdnetworks-api/cdnetworks-sdk-go/cdnetworks/waap/domain"
 	"log"
 	"time"
 )
@@ -72,6 +72,11 @@ func DataSourceWaapDomains() *schema.Resource {
 				Type:        schema.TypeString,
 				Optional:    true,
 				Description: "API security switch, if not specified, it means all the status.<br/>ON: Enabled<br/>OFF: Disabled",
+			},
+			"ai_crawler_switch": {
+				Type:        schema.TypeString,
+				Optional:    true,
+				Description: "AI crawler control module switch, if not specified, it means all the status.<br/>ON: Enabled<br/>OFF: Disabled",
 			},
 			"data": {
 				Type:        schema.TypeList,
@@ -149,6 +154,11 @@ func DataSourceWaapDomains() *schema.Resource {
 							Computed:    true,
 							Description: "WAF protection switch.<br/>ON: Enabled<br/>OFF: Disabled",
 						},
+						"ai_crawler_switch": {
+							Type:        schema.TypeString,
+							Computed:    true,
+							Description: "AI crawler control module switch.<br/>ON: Enabled<br/>OFF: Disabled",
+						},
 					},
 				},
 			},
@@ -157,7 +167,7 @@ func DataSourceWaapDomains() *schema.Resource {
 }
 
 func dataSourceWaapDomainsRead(context context.Context, data *schema.ResourceData, meta interface{}) diag.Diagnostics {
-	log.Printf("data_source.cdnetworks_waap_domains.read")
+	log.Printf("data_source.wangsu_waap_domains.read")
 
 	var response *waapDomain.ListDomainInfoResponse
 	var err error
@@ -202,6 +212,9 @@ func dataSourceWaapDomainsRead(context context.Context, data *schema.ResourceDat
 	if v, ok := data.GetOk("api_defend_switch"); ok {
 		request.SetApiDefendSwitch(v.(string))
 	}
+	if v, ok := data.GetOk("ai_crawler_switch"); ok {
+		request.SetAiCrawlerSwitch(v.(string))
+	}
 
 	err = resource.RetryContext(context, time.Duration(2)*time.Minute, func() *resource.RetryError {
 		_, response, err = meta.(cdnetworksCommon.ProviderMeta).GetAPIV3Conn().UseWaapDomainClient().GetDomainList(request)
@@ -240,6 +253,7 @@ func dataSourceWaapDomainsRead(context context.Context, data *schema.ResourceDat
 			"whitelist_switch":      v.WhitelistSwitch,
 			"intelligence_switch":   v.IntelligenceSwitch,
 			"waf_defend_switch":     v.WafDefendSwitch,
+			"ai_crawler_switch":     v.AiCrawlerSwitch,
 		}
 		ids = append(ids, *v.Id)
 	}

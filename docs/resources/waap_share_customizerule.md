@@ -108,7 +108,7 @@ Optional:
 - `ip_or_ips_conditions` (Block List) IP/CIDR, match type cannot be repeated. (see [below for nested schema](#nestedblock--condition--ip_or_ips_conditions))
 - `ja3_conditions` (Block List) JA3 Fingerprint, match type cannot be repeated. (see [below for nested schema](#nestedblock--condition--ja3_conditions))
 - `ja4_conditions` (Block List) JA4 Fingerprint, match type cannot be repeated. (see [below for nested schema](#nestedblock--condition--ja4_conditions))
-- `query_string_conditions` (Block List) Query String Conditions, match type can be repeated. (see [below for nested schema](#nestedblock--condition--query_string_conditions))
+- `query_string_conditions` (Block List) Query String, match type can be repeated. (see [below for nested schema](#nestedblock--condition--query_string_conditions))
 - `response_header_conditions` (Block List) Response Header, match type can be repeated. (see [below for nested schema](#nestedblock--condition--response_header_conditions))
 - `method_conditions` (Block List) Request Method.<br/>When the business scenario is API,this matching condition is not supported. (see [below for nested schema](#nestedblock--condition--method_conditions))
 - `path_conditions` (Block List) Path, match type cannot be repeated.<br/>When the business scenario is API, this matching condition is not supported. (see [below for nested schema](#nestedblock--condition--path_conditions))

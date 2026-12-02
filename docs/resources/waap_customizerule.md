@@ -138,7 +138,7 @@ When the business scenario is API, this matching condition is not supported. (se
 When the business scenario is API, this matching condition is not supported. (see [below for nested schema](#nestedblock--condition--uri_param_conditions))
 - `ja3_conditions` (Block List) JA3 Fingerprint, match type cannot be repeated. (see [below for nested schema](#nestedblock--condition--ja3_conditions))
 - `ja4_conditions` (Block List) JA4 Fingerprint, match type cannot be repeated. (see [below for nested schema](#nestedblock--condition--ja4_conditions))
-- `query_string_conditions` (Block List) Query String Conditions, match type can be repeated. (see [below for nested schema](#nestedblock--condition--query_string_conditions))
+- `query_string_conditions` (Block List) Query String, match type can be repeated. (see [below for nested schema](#nestedblock--condition--query_string_conditions))
 - `response_header_conditions` (Block List) Response Header Conditions, match type can be repeated. (see [below for nested schema](#nestedblock--condition--response_header_conditions))
 
 <a id="nestedblock--condition--area_conditions"></a>
